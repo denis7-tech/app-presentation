@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Football Transfers & Rumors Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #080a0f;
+    color: #f1f5f9;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .topbar {
+    background: #111622;
+    border: 1px solid #232d42;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: #22c55e;
+  }
+  .brand span { color: #f8fafc; font-weight: 700; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  button, .upload-btn, select {
+    background: #1a2234;
+    color: #f8fafc;
+    border: 1px solid #2f3c56;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  button:hover, .upload-btn:hover { border-color: #22c55e; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-green { background: #22c55e; color: #041309; border-color: #22c55e; font-weight: 800; }
+  .btn-blue  { background: #172b4d; border-color: #3b82f6; color: #93c5fd; }
+  .btn-red   { background: #3b1419; border-color: #991b1b; color: #fca5a5; }
+  .btn-mini  { padding: 5px 9px; font-size: 11px; }
+
+  .stage-wrap {
+    background: #04060a;
+    border: 1px solid #232d42;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  canvas {
+    max-width: 100%;
+    max-height: 450px;
+    border-radius: 8px;
+    background: #090d16;
+    display: block;
+    touch-action: none;
+  }
+
+  .status-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 0 4px;
+  }
+
+  .roster-box {
+    background: #111622;
+    border: 1px solid #232d42;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .roster-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .roster-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    min-height: 106px;
+  }
+
+  .player-card {
+    min-width: 165px;
+    max-width: 165px;
+    background: #182032;
+    border: 2px solid #2a364f;
+    border-radius: 10px;
+    padding: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .player-card.active {
+    border-color: #22c55e;
+    background: #12281e;
+  }
+
+  .player-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(8,10,15,0.85);
+    color: #22c55e;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .player-card img {
+    width: 100%;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+
+  .p-title {
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-meta {
+    font-size: 11px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 12px;
+  }
+
+  .panel {
+    background: #111622;
+    border: 1px solid #232d42;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .panel h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #22c55e;
+    border-bottom: 1px solid #232d42;
+    padding-bottom: 6px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  input[type="text"], input[type="number"], input[type="range"], textarea {
+    width: 100%;
+    background: #080a0f;
+    color: #f8fafc;
+    border: 1px solid #2f3c56;
+    border-radius: 7px;
+    padding: 7px 8px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  input[type="color"] {
+    width: 100%;
+    height: 34px;
+    background: #080a0f;
+    border: 1px solid #2f3c56;
+    border-radius: 7px;
+    padding: 2px;
+    cursor: pointer;
+  }
+
+  input[type="range"] { padding: 2px 0; }
+  .hidden { display: none !important; }
+  .hint { font-size: 11px; color: #94a3b8; line-height: 1.4; }
+  .global-box {
+    background: #0b101b;
+    border: 1px solid #25324a;
+    border-radius: 9px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .global-title { font-size: 12px; font-weight: 800; color: #93c5fd; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">TRANSFER SHOW STUDIO <span>• YouTube Presentation</span></div>
+    <div class="actions">
+      <label class="upload-btn">
+        + Upload Players
+        <input type="file" id="playersInput" accept="image/*" multiple hidden>
+      </label>
+      <label class="upload-btn">
+        + Background Music
+        <input type="file" id="audioInput" accept="audio/*" hidden>
+      </label>
+      <select id="ratioSelect" onchange="changeRatio()">
+        <option value="16:9">16:9 (YouTube HD)</option>
+        <option value="9:16">9:16 (Shorts / Reels)</option>
+      </select>
+      <button class="btn-blue" id="playOneBtn" onclick="playSingleCurrent()" disabled>▶ Preview Player</button>
+      <button id="playAllBtn" onclick="runFullShow(false)" disabled>▶▶ Play Full Show</button>
+      <button class="btn-green" id="exportBtn" onclick="runFullShow(true)" disabled>⬇ Export Video</button>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage-wrap">
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div class="status-bar">
+      <span id="statusText">Upload player photos to start directly with Player #01.</span>
+      <span id="totalTimeBadge">Total duration: 0.0s</span>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="roster-box">
+    <div class="roster-head">
+      <strong>Presentation Lineup (<span id="playerCount">0</span> players):</strong>
+      <div class="actions">
+        <button class="btn-mini" onclick="randomizeSmoothAnims()" id="randAnimBtn" disabled>🎲 Randomize Smooth (56)</button>
+        <button class="btn-mini" onclick="applyCurrentToAll()" id="syncCurrentBtn" disabled>Apply Current to All</button>
+        <button class="btn-mini" onclick="movePlayer(-1)" id="movePrevBtn" disabled>← Move Left</button>
+        <button class="btn-mini" onclick="movePlayer(1)" id="moveNextBtn" disabled>Move Right →</button>
+        <button class="btn-mini btn-red" onclick="removePlayer()" id="delPlayerBtn" disabled>Delete</button>
+      </div>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="panels">
+
+    <!-- PANEL 1: Background, Timing & Smooth Animations -->
+    <div class="panel">
+      <h3>1. Background, Timing & Smooth Animations</h3>
+
+      <div class="grid-2">
+        <label class="field">
+          Background Color 1
+          <input type="color" id="bgCol1" value="#090d16" oninput="redrawPreview()">
+        </label>
+        <label class="field">
+          Background Color 2
+          <input type="color" id="bgCol2" value="#132238" oninput="redrawPreview()">
+        </label>
+      </div>
+
+      <label class="field">
+        Background Image (Optional)
+        <label class="upload-btn" style="text-align:center;">
+          Upload Background
+          <input type="file" id="bgCustomInput" accept="image/*" hidden>
+        </label>
+      </label>
+
+      <div class="global-box">
+        <div class="global-title">Same Timing & Animations for All Presentations</div>
+        <div class="grid-3">
+          <label class="field">
+            All In (s)
+            <input type="number" id="allInDur" min="0.3" max="4" step="0.1" value="1.0">
+          </label>
+          <label class="field">
+            All Hold (s)
+            <input type="number" id="allHoldDur" min="0.5" max="15" step="0.2" value="3.2">
+          </label>
+          <label class="field">
+            All Out (s)
+            <input type="number" id="allOutDur" min="0.3" max="4" step="0.1" value="0.8">
+          </label>
+        </div>
+        <label class="field">
+          All Entry Animation (In)
+          <select id="allAnimInSelect"></select>
+        </label>
+        <label class="field">
+          All Exit Animation (Out)
+          <select id="allAnimOutSelect"></select>
+        </label>
+        <button class="btn-blue btn-mini" onclick="applyGlobalTimingAndAnims()" id="applyGlobalBtn" disabled>
+          ✓ Apply Timing & Animations Same to All
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          This Player In (s)
+          <input type="number" id="pInDur" min="0.3" max="4" step="0.1" value="1.0" onchange="saveCurrentFromUI()">
+        </label>
+        <label class="field">
+          This Player Hold (s)
+          <input type="number" id="pHoldDur" min="0.5" max="15" step="0.2" value="3.2" onchange="saveCurrentFromUI()">
+        </label>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          This Player Out (s)
+          <input type="number" id="pOutDur" min="0.3" max="4" step="0.1" value="0.8" onchange="saveCurrentFromUI()">
+        </label>
+        <label class="field">
+          This Player In Anim
+          <select id="animInSelect" onchange="saveCurrentFromUI()"></select>
+        </label>
+      </div>
+      <label class="field">
+        This Player Out Anim
+        <select id="animOutSelect" onchange="saveCurrentFromUI()"></select>
+      </label>
+    </div>
+
+    <!-- PANEL 2: Player Details, OCR & Smart Auto-Fill -->
+    <div class="panel">
+      <h3>2. Current Player (Name, Age, Position)</h3>
+
+      <div class="global-box">
+        <div class="global-title">Auto-Read Text From Photo (OCR) & Batch Lines</div>
+        <div class="actions">
+          <button class="btn-blue btn-mini" onclick="readCurrentPlayerOCR()" id="ocrBtn" disabled>🔍 Auto-Read Image (OCR)</button>
+          <button class="btn-mini" onclick="applyBatchLinesToPlayers()" id="batchApplyBtn" disabled>⚡ Fill From Lines</button>
+        </div>
+        <div class="hint">OCR tries to detect Name, Age, Position, Status & Clubs from text inside the image, then fills the boxes (review & tweak if needed).</div>
+        <textarea id="batchPasteInput" rows="2" placeholder="Optional lines (1 per line): Name | 24 Years | FORWARD | CONFIRMED | CLUB A | CLUB B"></textarea>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          Full Name
+          <input type="text" id="pName" placeholder="e.g. KYLIAN MBAPPE" oninput="saveCurrentFromUI()">
+        </label>
+        <label class="field">
+          Age
+          <input type="text" id="pAge" placeholder="e.g. 27 Years" oninput="saveCurrentFromUI()">
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          Position
+          <select id="pPosSel" onchange="onPosSelect()">
+            <option value="FORWARD">FORWARD</option>
+            <option value="MIDFIELDER">MIDFIELDER</option>
+            <option value="DEFENDER">DEFENDER</option>
+            <option value="GOALKEEPER">GOALKEEPER</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="CUSTOM">Custom position...</option>
+          </select>
+        </label>
+        <label class="field hidden" id="pPosCustomWrap">
+          Custom Position
+          <input type="text" id="pPosCustom" oninput="saveCurrentFromUI()">
+        </label>
+        <label class="field">
+          Transfer Status
+          <select id="pStatusSel" onchange="onStatusSelect()">
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="RUMORS">RUMORS</option>
+            <option value="HERE WE GO">HERE WE GO</option>
+            <option value="CUSTOM">Custom status...</option>
+          </select>
+        </label>
+        <label class="field hidden" id="pStatusCustomWrap">
+          Custom Status
+          <input type="text" id="pStatusCustom" oninput="saveCurrentFromUI()">
+        </label>
+      </div>
+
+      <label class="field">
+        Player Photo Zoom: <span id="pZoomVal">1.00x</span>
+        <input type="range" id="pZoom" min="0.8" max="2.4" step="0.02" value="1" oninput="saveCurrentFromUI()">
+      </label>
+      <div class="grid-2">
+        <label class="field">
+          Horizontal Offset: <span id="pPanXVal">0px</span>
+          <input type="range" id="pPanX" min="-450" max="450" step="5" value="0" oninput="saveCurrentFromUI()">
+        </label>
+        <label class="field">
+          Vertical Offset: <span id="pPanYVal">0px</span>
+          <input type="range" id="pPanY" min="-350" max="350" step="5" value="0" oninput="saveCurrentFromUI()">
+        </label>
+      </div>
+    </div>
+
+    <!-- PANEL 3: Clubs (From Club -> To Club) -->
+    <div class="panel">
+      <h3>3. Transfer Clubs (From Club ➔ To Club)</h3>
+
+      <label class="field">
+        Arrow Pulse Speed: <span id="arrowSpeedVal">0.80x</span>
+        <input type="range" id="arrowSpeed" min="0.2" max="3.0" step="0.1" value="0.8" oninput="saveCurrentFromUI()">
+      </label>
+
+      <label class="field">
+        Club Display Mode
+        <select id="clubMode" onchange="saveCurrentFromUI()">
+          <option value="twoLogos">Two Club Badges (From Logo ➔ Arrow ➔ To Logo)</option>
+          <option value="cropFromPhoto">Cropped Area From Image (From ➔ To Box)</option>
+        </select>
+      </label>
+
+      <div id="twoLogosBox" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="grid-2">
+          <label class="field">
+            From Club
+            <input type="text" id="fromClubName" placeholder="e.g. PSG" oninput="saveCurrentFromUI()">
+            <label class="upload-btn btn-mini" style="text-align:center;">
+              + From Club Logo
+              <input type="file" id="fromLogoInput" accept="image/*" hidden>
+            </label>
+          </label>
+          <label class="field">
+            To Club
+            <input type="text" id="toClubName" placeholder="e.g. REAL MADRID" oninput="saveCurrentFromUI()">
+            <label class="upload-btn btn-mini" style="text-align:center;">
+              + To Club Logo
+              <input type="file" id="toLogoInput" accept="image/*" hidden>
+            </label>
+          </label>
+        </div>
+        <div class="hint">If no logo image is uploaded, club initials are generated automatically from the club name.</div>
+      </div>
+
+      <div id="cropClubBox" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="actions">
+          <button class="btn-mini" onclick="usePlayerPhotoForCrop()">Use Player Photo</button>
+          <label class="upload-btn btn-mini">
+            Upload Another Photo
+            <input type="file" id="cropPhotoInput" accept="image/*" hidden>
+          </label>
+        </div>
+        <label class="field">
+          Crop Zoom: <span id="cZoomVal">1.50x</span>
+          <input type="range" id="cZoom" min="0.8" max="4.5" step="0.05" value="1.5" oninput="saveCurrentFromUI()">
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            Crop Horizontal: <span id="cPanXVal">-150px</span>
+            <input type="range" id="cPanX" min="-600" max="600" step="5" value="-150" oninput="saveCurrentFromUI()">
+          </label>
+          <label class="field">
+            Crop Vertical: <span id="cPanYVal">-120px</span>
+            <input type="range" id="cPanY" min="-500" max="500" step="5" value="-120" oninput="saveCurrentFromUI()">
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const statusText = document.getElementById('statusText');
+  const rosterList = document.getElementById('rosterList');
+
+  const SMOOTH_FAMILIES = [
+    { id: 'silkGlide',      name: 'Silk Glide' },
+    { id: 'softZoom',       name: 'Soft Zoom' },
+    { id: 'gentleDrift',    name: 'Gentle Drift' },
+    { id: 'broadcastSweep', name: 'Broadcast Sweep' },
+    { id: 'velvetFade',     name: 'Velvet Fade' },
+    { id: 'cinemaFocus',    name: 'Cinema Focus' },
+    { id: 'calmLift',       name: 'Calm Lift' }
+  ];
+
+  const SMOOTH_DIRS = [
+    { id: 'fromLeft',        label: 'From Left',         dx: -1, dy: 0    },
+    { id: 'fromRight',       label: 'From Right',        dx: 1,  dy: 0    },
+    { id: 'fromTop',         label: 'From Top',          dx: 0,  dy: -1   },
+    { id: 'fromBottom',      label: 'From Bottom',       dx: 0,  dy: 1    },
+    { id: 'fromTopLeft',     label: 'From Top-Left',     dx: -1, dy: -0.7 },
+    { id: 'fromTopRight',    label: 'From Top-Right',    dx: 1,  dy: -0.7 },
+    { id: 'fromBottomLeft',  label: 'From Bottom-Left',  dx: -1, dy: 0.7  },
+    { id: 'fromBottomRight', label: 'From Bottom-Right', dx: 1,  dy: 0.7  }
+  ];
+
+  const SMOOTH_ANIMS = [];
+  SMOOTH_FAMILIES.forEach(fam => {
+    SMOOTH_DIRS.forEach(dir => {
+      SMOOTH_ANIMS.push({
+        key: `${fam.id}__${dir.id}`,
+        family: fam.id,
+        dir,
+        label: `${fam.name} — ${dir.label}`
+      });
+    });
+  });
+
+  const animOptionsHtml = SMOOTH_ANIMS.map(a => `<option value="${a.key}">${a.label}</option>`).join('');
+  document.getElementById('animInSelect').innerHTML = animOptionsHtml;
+  document.getElementById('animOutSelect').innerHTML = animOptionsHtml;
+  document.getElementById('allAnimInSelect').innerHTML = animOptionsHtml;
+  document.getElementById('allAnimOutSelect').innerHTML = animOptionsHtml;
+
+  const PRESET_POS = ['FORWARD', 'MIDFIELDER', 'DEFENDER', 'GOALKEEPER', 'MANAGER'];
+  const PRESET_STATUS = ['CONFIRMED', 'RUMORS', 'HERE WE GO'];
+
+  function parsePlayerFromFilename(filename, fallbackNum) {
+    const base = filename.replace(/\.[^/.]+$/, '').replace(/[_]+/g, ' ').trim();
+    const parts = base.split(/\s*-\s*|\s*\|\s*/);
+
+    let name = (parts[0] || `PLAYER #${fallbackNum}`).toUpperCase();
+    let age = '24 Years';
+    let pos = 'FORWARD';
+    let status = 'CONFIRMED';
+    let fromClub = 'CLUB A';
+    let toClub = 'CLUB B';
+
+    for (let i = 1; i < parts.length; i++) {
+      const token = parts[i].trim();
+      const up = token.toUpperCase();
+
+      if (/\d+\s*(Y|YR|YRS|YEAR|YEARS)?$/i.test(token)) {
+        const num = token.match(/\d+/)[0];
+        age = `${num} Years`;
+      } else if (['FW', 'ST', 'LW', 'RW', 'FORWARD', 'STRIKER', 'WINGER'].includes(up)) {
+        pos = 'FORWARD';
+      } else if (['MF', 'CM', 'CAM', 'CDM', 'MIDFIELDER'].includes(up)) {
+        pos = 'MIDFIELDER';
+      } else if (['DF', 'CB', 'LB', 'RB', 'DEFENDER'].includes(up)) {
+        pos = 'DEFENDER';
+      } else if (['GK', 'GOALKEEPER', 'KEEPER'].includes(up)) {
+        pos = 'GOALKEEPER';
+      } else if (['MANAGER', 'COACH'].includes(up)) {
+        pos = 'MANAGER';
+      } else if (up.includes('RUMOR')) {
+        status = 'RUMORS';
+      } else if (up.includes('HERE WE GO')) {
+        status = 'HERE WE GO';
+      } else if (up.includes('CONFIRM') || up.includes('OFFICIAL')) {
+        status = 'CONFIRMED';
+      } else if (fromClub === 'CLUB A') {
+        fromClub = up;
+      } else if (toClub === 'CLUB B') {
+        toClub = up;
+      }
+    }
+
+    return { name, age, pos, status, fromClub, toClub };
+  }
+
+  // Analizon tekstin e nxjerrë nga OCR dhe mbush fushat e lojtarit aktiv
+  function applyOCRTextToPlayer(p, rawText) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map(l => l.replace(/[^A-Za-z0-9\s\-]/g, ' ').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+
+    const joined = lines.join(' ').toUpperCase();
+
+    // 1. Name
+    const nameIdx = lines.findIndex(l => /^NAME\b/i.test(l));
+    if (nameIdx !== -1) {
+      const sameLineName = lines[nameIdx].replace(/^NAME[:\s-]*/i, '').trim();
+      if (sameLineName.length >= 3) p.name = sameLineName.toUpperCase();
+      else if (lines[nameIdx + 1]) p.name = lines[nameIdx + 1].toUpperCase();
+    } else {
+      const candidate = lines.find(l =>
+        !/^(AGE|POSITION|GOALKEEPER|FORWARD|MIDFIELDER|DEFENDER|MANAGER|RUMOUR|RUMORS|CONFIRMED|ARSENAL|REAL MADRID)/i.test(l) &&
+        /^[A-Za-z]{2,}\s+[A-Za-z]{2,}$/.test(l)
+      );
+      if (candidate) p.name = candidate.toUpperCase();
+    }
+
+    // 2. Age
+    const ageMatch = joined.match(/\b(1[5-9]|2[0-9]|3[0-9]|4[0-5])\s*(YEARS?|YRS?|YR|Y)?\b/);
+    if (ageMatch) {
+      p.age = `${ageMatch[1]} Years`;
+    }
+
+    // 3. Position
+    if (/\bGOALKEEPER\b|\bKEEPER\b|\bGK\b/.test(joined)) p.pos = 'GOALKEEPER';
+    else if (/\bMIDFIELDER\b|\bMF\b/.test(joined)) p.pos = 'MIDFIELDER';
+    else if (/\bDEFENDER\b|\bDF\b|\bCB\b/.test(joined)) p.pos = 'DEFENDER';
+    else if (/\bFORWARD\b|\bSTRIKER\b|\bWINGER\b|\bFW\b/.test(joined)) p.pos = 'FORWARD';
+    else if (/\bMANAGER\b|\bCOACH\b/.test(joined)) p.pos = 'MANAGER';
+
+    // 4. Status
+    if (/\bRUMOUR\b|\bRUMORS\b|\bRUMOR\b/.test(joined)) p.status = 'RUMORS';
+    else if (/\bHERE WE GO\b/.test(joined)) p.status = 'HERE WE GO';
+    else if (/\bCONFIRMED\b|\bCONFIRM\b|\bOFFICIAL\b/.test(joined)) p.status = 'CONFIRMED';
+
+    // 5. Known club hints from OCR text
+    const clubDict = [
+      'ARSENAL', 'REAL MADRID', 'BARCELONA', 'MANCHESTER CITY', 'MANCHESTER UNITED',
+      'LIVERPOOL', 'CHELSEA', 'BAYERN MUNICH', 'PSG', 'PARIS SAINT GERMAIN',
+      'INTER MILAN', 'AC MILAN', 'JUVENTUS', 'NAPOLI', 'ATLETICO MADRID',
+      'DORTMUND', 'LEVERKUSEN', 'TOTTENHAM', 'NEWCASTLE', 'ASTON VILLA'
+    ];
+    const foundClubs = clubDict.filter(c => joined.includes(c));
+    if (foundClubs[0]) p.fromClub = foundClubs[0];
+    if (foundClubs[1]) p.toClub = foundClubs[1];
+  }
+
+  async function readCurrentPlayerOCR() {
+    const p = players[activeIdx];
+    if (!p || isPlaying) return;
+
+    if (!window.Tesseract) {
+      statusText.textContent = 'OCR library not loaded (check internet connection).';
+      return;
+    }
+
+    document.getElementById('ocrBtn').disabled = true;
+    statusText.textContent = `Reading text from ${p.name}'s image (OCR)...`;
+
+    try {
+      const { data } = await Tesseract.recognize(p.url, 'eng');
+      applyOCRTextToPlayer(p, data.text || '');
+      refreshRoster();
+      statusText.textContent = `OCR filled fields for ${p.name}. Please verify details.`;
+    } catch (err) {
+      statusText.textContent = 'OCR could not read text clearly from this image.';
+    } finally {
+      document.getElementById('ocrBtn').disabled = !players.length || isPlaying;
+    }
+  }
+
+  let players = [];
+  let activeIdx = -1;
+  let customBgImg = null;
+  let audioEl = null;
+  let isPlaying = false;
+  let lastCropRect = null;
+
+  function easeOutQuint(t) {
+    t = Math.min(1, Math.max(0, t));
+    return 1 - Math.pow(1 - t, 5);
+  }
+  function easeInOutQuart(t) {
+    t = Math.min(1, Math.max(0, t));
+    return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+  }
+  function easeOutExpo(t) {
+    t = Math.min(1, Math.max(0, t));
+    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  }
+
+  function getSmoothCurve(family, rawP, isOut) {
+    if (isOut) return 1 - easeInOutQuart(rawP);
+    if (family === 'broadcastSweep') return easeOutExpo(rawP);
+    if (family === 'gentleDrift' || family === 'velvetFade') return easeInOutQuart(rawP);
+    return easeOutQuint(rawP);
+  }
+
+  function getZoneMotion(animKey, rawP, isOut, boxW, boxH, zoneSide) {
+    const anim = SMOOTH_ANIMS.find(a => a.key === animKey) || SMOOTH_ANIMS[0];
+    const e = getSmoothCurve(anim.family, rawP, isOut);
+    const inv = 1 - e;
+    const sign = isOut ? -1 : 1;
+    const { dx, dy } = anim.dir;
+
+    let ox = 0, oy = 0, sc = 1;
+
+    switch (anim.family) {
+      case 'silkGlide':
+        ox = inv * dx * boxW * 0.22 * sign;
+        oy = inv * dy * boxH * 0.18 * sign;
+        sc = 0.96 + 0.04 * e;
+        break;
+      case 'softZoom':
+        ox = inv * dx * boxW * 0.08 * sign;
+        oy = inv * dy * boxH * 0.08 * sign;
+        sc = (zoneSide === 'left' ? 0.90 : 0.93) + (zoneSide === 'left' ? 0.10 : 0.07) * e;
+        break;
+      case 'gentleDrift':
+        ox = inv * dx * 75 * sign;
+        oy = inv * dy * 55 * sign;
+        sc = 0.98 + 0.02 * e;
+        break;
+      case 'broadcastSweep':
+        ox = inv * dx * boxW * 0.30 * sign;
+        oy = inv * dy * boxH * 0.14 * sign;
+        sc = 1;
+        break;
+      case 'velvetFade':
+        ox = inv * dx * 45 * sign;
+        oy = inv * dy * 35 * sign;
+        sc = 0.97 + 0.03 * e;
+        break;
+      case 'cinemaFocus':
+        ox = inv * dx * 50 * sign;
+        oy = inv * dy * 40 * sign;
+        sc = 0.94 + 0.06 * e;
+        break;
+      case 'calmLift':
+        ox = inv * dx * 60 * sign;
+        oy = inv * (dy === 0 ? 1 : dy) * 50 * sign;
+        sc = 0.97 + 0.03 * e;
+        break;
+    }
+
+    return { alpha: e, ox, oy, sc };
+  }
+
+  function loadImg(file) {
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.src = url;
+    });
+  }
+
+  function changeRatio() {
+    const r = document.getElementById('ratioSelect').value;
+    if (r === '9:16') { canvas.width = 720; canvas.height = 1280; }
+    else { canvas.width = 1280; canvas.height = 720; }
+    redrawPreview();
+  }
+
+  document.getElementById('playersInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    const gIn = Math.max(0.3, parseFloat(document.getElementById('allInDur').value) || 1.0);
+    const gHold = Math.max(0.5, parseFloat(document.getElementById('allHoldDur').value) || 3.2);
+    const gOut = Math.max(0.3, parseFloat(document.getElementById('allOutDur').value) || 0.8);
+
+    for (const file of files) {
+      const { img, url } = await loadImg(file);
+      const idx = players.length;
+      const parsed = parsePlayerFromFilename(file.name, idx + 1);
+      const aIn = SMOOTH_ANIMS[(idx * 5) % SMOOTH_ANIMS.length].key;
+      const aOut = SMOOTH_ANIMS[(idx * 9 + 3) % SMOOTH_ANIMS.length].key;
+
+      players.push({
+        img,
+        url,
+        name: parsed.name,
+        age: parsed.age,
+        pos: parsed.pos,
+        status: parsed.status,
+        animIn: aIn,
+        animOut: aOut,
+        inDur: gIn,
+        holdDur: gHold,
+        outDur: gOut,
+        arrowSpeed: 0.8,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        clubMode: 'twoLogos',
+        fromClub: parsed.fromClub,
+        toClub: parsed.toClub,
+        fromLogo: null,
+        toLogo: null,
+        cropImg: img,
+        cZoom: 1.5,
+        cPanX: -150,
+        cPanY: -120
+      });
+    }
+
+    if (activeIdx === -1 && players.length > 0) activeIdx = 0;
+    refreshRoster();
+    statusText.textContent = `Uploaded ${files.length} players. Use Auto-Read Image (OCR) or edit fields directly.`;
+  });
+
+  function applyBatchLinesToPlayers() {
+    const raw = document.getElementById('batchPasteInput').value.trim();
+    if (!raw || !players.length) return;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    lines.forEach((line, i) => {
+      if (!players[i]) return;
+      const cols = line.split(/\s*\|\s*|\s*-\s*/);
+      if (cols[0]) players[i].name = cols[0].trim().toUpperCase();
+      if (cols[1]) players[i].age = cols[1].trim();
+      if (cols[2]) players[i].pos = cols[2].trim().toUpperCase();
+      if (cols[3]) players[i].status = cols[3].trim().toUpperCase();
+      if (cols[4]) players[i].fromClub = cols[4].trim().toUpperCase();
+      if (cols[5]) players[i].toClub = cols[5].trim().toUpperCase();
+    });
+
+    refreshRoster();
+    statusText.textContent = `Applied ${Math.min(lines.length, players.length)} lines to players.`;
+  }
+
+  document.getElementById('bgCustomInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const { img } = await loadImg(file);
+    customBgImg = img;
+    redrawPreview();
+  });
+
+  document.getElementById('fromLogoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || !players[activeIdx]) return;
+    const { img } = await loadImg(file);
+    players[activeIdx].fromLogo = img;
+    redrawPreview();
+  });
+
+  document.getElementById('toLogoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || !players[activeIdx]) return;
+    const { img } = await loadImg(file);
+    players[activeIdx].toLogo = img;
+    redrawPreview();
+  });
+
+  document.getElementById('cropPhotoInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || !players[activeIdx]) return;
+    const { img } = await loadImg(file);
+    players[activeIdx].cropImg = img;
+    redrawPreview();
+  });
+
+  function usePlayerPhotoForCrop() {
+    const p = players[activeIdx];
+    if (!p) return;
+    p.cropImg = p.img;
+    redrawPreview();
+  }
+
+  document.getElementById('audioInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    audioEl = new Audio(URL.createObjectURL(file));
+    statusText.textContent = `Audio loaded: ${file.name}`;
+  });
+
+  function refreshRoster() {
+    const has = players.length > 0;
+    document.getElementById('playerCount').textContent = players.length;
+    document.getElementById('playOneBtn').disabled = !has || isPlaying;
+    document.getElementById('playAllBtn').disabled = !has || isPlaying;
+    document.getElementById('exportBtn').disabled = !has || isPlaying;
+    document.getElementById('randAnimBtn').disabled = !has || isPlaying;
+    document.getElementById('syncCurrentBtn').disabled = !has || isPlaying;
+    document.getElementById('applyGlobalBtn').disabled = !has || isPlaying;
+    document.getElementById('ocrBtn').disabled = !has || isPlaying;
+    document.getElementById('batchApplyBtn').disabled = !has || isPlaying;
+    document.getElementById('movePrevBtn').disabled = !has || activeIdx <= 0 || isPlaying;
+    document.getElementById('moveNextBtn').disabled = !has || activeIdx >= players.length - 1 || isPlaying;
+    document.getElementById('delPlayerBtn').disabled = !has || isPlaying;
+
+    rosterList.innerHTML = '';
+    players.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'player-card' + (idx === activeIdx ? ' active' : '');
+      card.onclick = () => { activeIdx = idx; refreshRoster(); };
+      const num = String(idx + 1).padStart(2, '0');
+      card.innerHTML = `
+        <span class="player-badge">#${num}</span>
+        <img src="${p.url}">
+        <div class="p-title">${p.name}</div>
+        <div class="p-meta">${p.fromClub} ➔ ${p.toClub}</div>
+      `;
+      rosterList.appendChild(card);
+    });
+
+    updateTotals();
+    if (has && activeIdx >= 0) {
+      loadPlayerToUI(players[activeIdx]);
+      redrawPreview();
+    } else {
+      drawEmptyCanvas(performance.now() / 1000);
+    }
+  }
+
+  function updateTotals() {
+    const slidesSum = players.reduce((acc, p) => acc + p.inDur + p.holdDur + p.outDur, 0);
+    document.getElementById('totalTimeBadge').textContent = `Total duration: ${slidesSum.toFixed(1)}s (${players.length} players)`;
+  }
+
+  function loadPlayerToUI(p) {
+    document.getElementById('animInSelect').value = p.animIn;
+    document.getElementById('animOutSelect').value = p.animOut;
+    document.getElementById('pInDur').value = p.inDur;
+    document.getElementById('pHoldDur').value = p.holdDur;
+    document.getElementById('pOutDur').value = p.outDur;
+
+    document.getElementById('arrowSpeed').value = p.arrowSpeed;
+    document.getElementById('arrowSpeedVal').textContent = `${p.arrowSpeed.toFixed(2)}x`;
+
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pAge').value = p.age;
+
+    const posSel = document.getElementById('pPosSel');
+    const posWrap = document.getElementById('pPosCustomWrap');
+    const posCustom = document.getElementById('pPosCustom');
+    if (PRESET_POS.includes(p.pos)) {
+      posSel.value = p.pos;
+      posWrap.classList.add('hidden');
+    } else {
+      posSel.value = 'CUSTOM';
+      posWrap.classList.remove('hidden');
+      posCustom.value = p.pos;
+    }
+
+    const stSel = document.getElementById('pStatusSel');
+    const stWrap = document.getElementById('pStatusCustomWrap');
+    const stCustom = document.getElementById('pStatusCustom');
+    if (PRESET_STATUS.includes(p.status)) {
+      stSel.value = p.status;
+      stWrap.classList.add('hidden');
+    } else {
+      stSel.value = 'CUSTOM';
+      stWrap.classList.remove('hidden');
+      stCustom.value = p.status;
+    }
+
+    document.getElementById('pZoom').value = p.zoom;
+    document.getElementById('pPanX').value = p.panX;
+    document.getElementById('pPanY').value = p.panY;
+    document.getElementById('pZoomVal').textContent = `${p.zoom.toFixed(2)}x`;
+    document.getElementById('pPanXVal').textContent = `${Math.round(p.panX)}px`;
+    document.getElementById('pPanYVal').textContent = `${Math.round(p.panY)}px`;
+
+    document.getElementById('clubMode').value = p.clubMode;
+    document.getElementById('twoLogosBox').classList.toggle('hidden', p.clubMode !== 'twoLogos');
+    document.getElementById('cropClubBox').classList.toggle('hidden', p.clubMode !== 'cropFromPhoto');
+
+    document.getElementById('fromClubName').value = p.fromClub;
+    document.getElementById('toClubName').value = p.toClub;
+
+    document.getElementById('cZoom').value = p.cZoom;
+    document.getElementById('cPanX').value = p.cPanX;
+    document.getElementById('cPanY').value = p.cPanY;
+    document.getElementById('cZoomVal').textContent = `${p.cZoom.toFixed(2)}x`;
+    document.getElementById('cPanXVal').textContent = `${Math.round(p.cPanX)}px`;
+    document.getElementById('cPanYVal').textContent = `${Math.round(p.cPanY)}px`;
+  }
+
+  function onPosSelect() {
+    const sel = document.getElementById('pPosSel').value;
+    document.getElementById('pPosCustomWrap').classList.toggle('hidden', sel !== 'CUSTOM');
+    saveCurrentFromUI();
+  }
+
+  function onStatusSelect() {
+    const sel = document.getElementById('pStatusSel').value;
+    document.getElementById('pStatusCustomWrap').classList.toggle('hidden', sel !== 'CUSTOM');
+    saveCurrentFromUI();
+  }
+
+  function saveCurrentFromUI() {
+    const p = players[activeIdx];
+    if (!p) return;
+
+    p.animIn = document.getElementById('animInSelect').value;
+    p.animOut = document.getElementById('animOutSelect').value;
+    p.inDur = Math.max(0.3, parseFloat(document.getElementById('pInDur').value) || 1.0);
+    p.holdDur = Math.max(0.5, parseFloat(document.getElementById('pHoldDur').value) || 3.2);
+    p.outDur = Math.max(0.3, parseFloat(document.getElementById('pOutDur').value) || 0.8);
+    p.arrowSpeed = Math.max(0.2, parseFloat(document.getElementById('arrowSpeed').value) || 0.8);
+
+    p.name = document.getElementById('pName').value;
+    p.age = document.getElementById('pAge').value;
+
+    const posSel = document.getElementById('pPosSel').value;
+    p.pos = posSel === 'CUSTOM' ? document.getElementById('pPosCustom').value : posSel;
+
+    const stSel = document.getElementById('pStatusSel').value;
+    p.status = stSel === 'CUSTOM' ? document.getElementById('pStatusCustom').value : stSel;
+
+    p.zoom = parseFloat(document.getElementById('pZoom').value) || 1;
+    p.panX = parseFloat(document.getElementById('pPanX').value) || 0;
+    p.panY = parseFloat(document.getElementById('pPanY').value) || 0;
+
+    p.clubMode = document.getElementById('clubMode').value;
+    p.fromClub = document.getElementById('fromClubName').value;
+    p.toClub = document.getElementById('toClubName').value;
+
+    p.cZoom = parseFloat(document.getElementById('cZoom').value) || 1.5;
+    p.cPanX = parseFloat(document.getElementById('cPanX').value) || 0;
+    p.cPanY = parseFloat(document.getElementById('cPanY').value) || 0;
+
+    refreshRoster();
+  }
+
+  function applyGlobalTimingAndAnims() {
+    if (!players.length) return;
+    const gIn = Math.max(0.3, parseFloat(document.getElementById('allInDur').value) || 1.0);
+    const gHold = Math.max(0.5, parseFloat(document.getElementById('allHoldDur').value) || 3.2);
+    const gOut = Math.max(0.3, parseFloat(document.getElementById('allOutDur').value) || 0.8);
+    const gAnimIn = document.getElementById('allAnimInSelect').value;
+    const gAnimOut = document.getElementById('allAnimOutSelect').value;
+
+    players.forEach(p => {
+      p.inDur = gIn;
+      p.holdDur = gHold;
+      p.outDur = gOut;
+      p.animIn = gAnimIn;
+      p.animOut = gAnimOut;
+    });
+
+    refreshRoster();
+    statusText.textContent = `Applied In (${gIn}s), Hold (${gHold}s), Out (${gOut}s) and animations identically to all ${players.length} players.`;
+  }
+
+  function randomizeSmoothAnims() {
+    players.forEach(p => {
+      p.animIn = SMOOTH_ANIMS[Math.floor(Math.random() * SMOOTH_ANIMS.length)].key;
+      p.animOut = SMOOTH_ANIMS[Math.floor(Math.random() * SMOOTH_ANIMS.length)].key;
+    });
+    refreshRoster();
+    statusText.textContent = 'Assigned random smooth In/Out animations across all players.';
+  }
+
+  function applyCurrentToAll() {
+    const curr = players[activeIdx];
+    if (!curr) return;
+    players.forEach(p => {
+      p.animIn = curr.animIn;
+      p.animOut = curr.animOut;
+      p.inDur = curr.inDur;
+      p.holdDur = curr.holdDur;
+      p.outDur = curr.outDur;
+      p.arrowSpeed = curr.arrowSpeed;
+      p.clubMode = curr.clubMode;
+    });
+    refreshRoster();
+    statusText.textContent = `Applied current player settings to all ${players.length} players.`;
+  }
+
+  function movePlayer(dir) {
+    const t = activeIdx + dir;
+    if (activeIdx < 0 || t < 0 || t >= players.length) return;
+    [players[activeIdx], players[t]] = [players[t], players[activeIdx]];
+    activeIdx = t;
+    refreshRoster();
+  }
+
+  function removePlayer() {
+    if (activeIdx < 0) return;
+    players.splice(activeIdx, 1);
+    activeIdx = players.length ? Math.min(activeIdx, players.length - 1) : -1;
+    refreshRoster();
+  }
+
+  let dragType = null;
+  let lastPointerX = 0, lastPointerY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (isPlaying || !players[activeIdx]) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+    if (lastCropRect && cx >= lastCropRect.x && cx <= lastCropRect.x + lastCropRect.w &&
+        cy >= lastCropRect.y && cy <= lastCropRect.y + lastCropRect.h) {
+      dragType = 'crop';
+    } else {
+      dragType = 'photo';
+    }
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragType || !players[activeIdx]) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = (e.clientX - lastPointerX) * (canvas.width / rect.width);
+    const dy = (e.clientY - lastPointerY) * (canvas.height / rect.height);
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+
+    const p = players[activeIdx];
+    if (dragType === 'crop') {
+      p.cPanX = Math.max(-600, Math.min(600, p.cPanX + dx));
+      p.cPanY = Math.max(-500, Math.min(500, p.cPanY + dy));
+    } else {
+      p.panX = Math.max(-450, Math.min(450, p.panX + dx));
+      p.panY = Math.max(-350, Math.min(350, p.panY + dy));
+    }
+    loadPlayerToUI(p);
+    redrawPreview();
+  });
+
+  window.addEventListener('pointerup', () => { dragType = null; });
+
+  function redrawPreview() {
+    if (players[activeIdx]) {
+      drawPlayerPresentation(players[activeIdx], 'hold', 0.5, performance.now() / 1000);
+    } else {
+      drawEmptyCanvas(performance.now() / 1000);
+    }
+  }
+
+  function drawBroadcastBackground(timeSec) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const c1 = document.getElementById('bgCol1').value;
+    const c2 = document.getElementById('bgCol2').value;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, c1);
+    grad.addColorStop(1, c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (customBgImg) {
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      drawCover(customBgImg, 0, 0, W, H, 1.05, 0, 0);
+      ctx.restore();
+    }
+
+    const glowX = W * 0.65 + Math.sin(timeSec * 0.7) * 60;
+    const glowY = H * 0.4 + Math.cos(timeSec * 0.5) * 40;
+    const rad = ctx.createRadialGradient(glowX, glowY, 20, glowX, glowY, W * 0.55);
+    rad.addColorStop(0, 'rgba(34, 197, 94, 0.14)');
+    rad.addColorStop(1, 'rgba(34, 197, 94, 0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 2;
+    const step = 64;
+    const offset = (timeSec * 18) % step;
+    for (let x = -H + offset; x < W + H; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + H * 0.5, H);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawEmptyCanvas(timeSec) {
+    drawBroadcastBackground(timeSec);
+    ctx.save();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `700 ${Math.round(canvas.height * 0.032)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('UPLOAD PLAYER PHOTOS TO START', canvas.width / 2, canvas.height / 2);
+    ctx.restore();
+  }
+
+  function drawCover(img, x, y, w, h, zoom = 1, panX = 0, panY = 0) {
+    if (!img || !img.width) return;
+    const ir = img.width / img.height;
+    const br = w / h;
+    let bw, bh;
+    if (ir > br) { bh = h; bw = bh * ir; }
+    else { bw = w; bh = bw / ir; }
+    const dw = bw * zoom;
+    const dh = bh * zoom;
+    ctx.drawImage(img, x + (w - dw) / 2 + panX, y + (h - dh) / 2 + panY, dw, dh);
+  }
+
+  function drawContain(img, x, y, w, h) {
+    if (!img || !img.width) return;
+    const ir = img.width / img.height;
+    const br = w / h;
+    let dw, dh;
+    if (ir > br) { dw = w; dh = dw / ir; }
+    else { dh = h; dw = dh * ir; }
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  function drawClubBadge(logoImg, clubName, cx, cy, size, accentColor) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = accentColor;
+    ctx.stroke();
+
+    if (logoImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, size / 2 - 6, 0, Math.PI * 2);
+      ctx.clip();
+      drawContain(logoImg, cx - size * 0.36, cy - size * 0.36, size * 0.72, size * 0.72);
+      ctx.restore();
+    } else {
+      const words = (clubName || 'CLUB').trim().split(/\s+/);
+      const abbr = words.length > 1
+        ? (words[0][0] + words[1][0]).toUpperCase()
+        : (clubName || 'CLB').slice(0, 3).toUpperCase();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `900 ${Math.round(size * 0.32)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(abbr, cx, cy);
+    }
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = `800 ${Math.round(size * 0.17)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText((clubName || '').toUpperCase(), cx, cy + size / 2 + 8);
+    ctx.restore();
+  }
+
+  function drawTransferArrows(cx, cy, size, timeSec, isRumor, pulseSpeed) {
+    ctx.save();
+    const color = isRumor ? '#facc15' : '#22c55e';
+    const cycle = (timeSec * pulseSpeed) % 1;
+
+    for (let i = -1; i <= 1; i++) {
+      const ox = i * (size * 0.34);
+      const wave = 0.5 + 0.5 * Math.sin((cycle * Math.PI * 2) - (i + 1) * 0.8);
+      const alpha = 0.45 + wave * 0.55;
+
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(4, size * 0.11);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(cx + ox - size * 0.14, cy - size * 0.24);
+      ctx.lineTo(cx + ox + size * 0.14, cy);
+      ctx.lineTo(cx + ox - size * 0.14, cy + size * 0.24);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPlayerPresentation(p, phase, rawProgress, timeSec) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const isVertical = H > W;
+    lastCropRect = null;
+
+    drawBroadcastBackground(timeSec);
+
+    const activeAnimKey = phase === 'out' ? p.animOut : p.animIn;
+    const isOut = phase === 'out';
+    const effProgress = phase === 'hold' ? 1 : rawProgress;
+
+    const pad = Math.round(W * 0.032);
+    const topY = pad;
+    const availH = H - pad * 2;
+
+    let photoBox, infoBox;
+    if (!isVertical) {
+      const photoW = Math.round(W * 0.42);
+      photoBox = { x: pad, y: topY, w: photoW, h: availH };
+      infoBox  = { x: pad * 2 + photoW, y: topY, w: W - (pad * 3 + photoW), h: availH };
+    } else {
+      const photoH = Math.round(availH * 0.44);
+      photoBox = { x: pad, y: topY, w: W - pad * 2, h: photoH };
+      infoBox  = { x: pad, y: topY + photoH + pad, w: W - pad * 2, h: availH - photoH - pad };
+    }
+
+    const leftM = getZoneMotion(activeAnimKey, effProgress, isOut, photoBox.w, photoBox.h, 'left');
+    const rightM = getZoneMotion(activeAnimKey, effProgress, isOut, infoBox.w, infoBox.h, 'right');
+
+    // 1. PLAYER PHOTO
+    ctx.save();
+    ctx.globalAlpha = leftM.alpha;
+    ctx.translate(photoBox.x + photoBox.w / 2 + leftM.ox, photoBox.y + photoBox.h / 2 + leftM.oy);
+    ctx.scale(leftM.sc, leftM.sc);
+    ctx.translate(-(photoBox.x + photoBox.w / 2), -(photoBox.y + photoBox.h / 2));
+
+    ctx.beginPath();
+    ctx.roundRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h, 20);
+    ctx.clip();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h);
+
+    const kenBurns = phase === 'hold' ? (1 + rawProgress * 0.045) : (phase === 'out' ? 1.045 : 1);
+    drawCover(p.img, photoBox.x, photoBox.y, photoBox.w, photoBox.h, p.zoom * kenBurns, p.panX, p.panY);
+
+    const pGrad = ctx.createLinearGradient(0, photoBox.y + photoBox.h * 0.65, 0, photoBox.y + photoBox.h);
+    pGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    pGrad.addColorStop(1, 'rgba(0,0,0,0.65)');
+    ctx.fillStyle = pGrad;
+    ctx.fillRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = leftM.alpha;
+    ctx.translate(leftM.ox, leftM.oy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(photoBox.x, photoBox.y, photoBox.w, photoBox.h, 20);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. INFO CARD
+    ctx.save();
+    ctx.globalAlpha = rightM.alpha;
+    ctx.translate(rightM.ox, rightM.oy);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(infoBox.x, infoBox.y, infoBox.w, infoBox.h, 20);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const rowE = (delay) => phase === 'in'
+      ? easeOutQuint(Math.max(0, (rawProgress - delay) / (1 - delay)))
+      : rightM.alpha;
+
+    const ix = infoBox.x + Math.round(infoBox.w * 0.06);
+    const iw = infoBox.w - Math.round(infoBox.w * 0.12);
+    const fLabel = Math.round(infoBox.h * 0.036);
+    const fName  = Math.round(infoBox.h * 0.072);
+    const fMid   = Math.round(infoBox.h * 0.052);
+
+    // Row 1: NAME
+    const e1 = rowE(0.05);
+    ctx.save();
+    ctx.globalAlpha = e1;
+    ctx.translate((1 - e1) * 24, 0);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `800 ${fLabel}px system-ui, sans-serif`;
+    ctx.fillText('NAME', ix, infoBox.y + infoBox.h * 0.10);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${fName}px system-ui, sans-serif`;
+    ctx.fillText((p.name || '').toUpperCase(), ix, infoBox.y + infoBox.h * 0.185);
+    ctx.restore();
+
+    // Row 2: AGE & POSITION
+    const e2 = rowE(0.18);
+    ctx.save();
+    ctx.globalAlpha = e2;
+    ctx.translate((1 - e2) * 24, 0);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `800 ${fLabel}px system-ui, sans-serif`;
+    ctx.fillText('AGE', ix, infoBox.y + infoBox.h * 0.28);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `800 ${fMid}px system-ui, sans-serif`;
+    ctx.fillText(p.age || '', ix, infoBox.y + infoBox.h * 0.35);
+
+    const col2X = ix + Math.round(iw * 0.42);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `800 ${fLabel}px system-ui, sans-serif`;
+    ctx.fillText('POSITION', col2X, infoBox.y + infoBox.h * 0.28);
+    ctx.fillStyle = '#22c55e';
+    ctx.font = `900 ${fMid}px system-ui, sans-serif`;
+    ctx.fillText((p.pos || '').toUpperCase(), col2X, infoBox.y + infoBox.h * 0.35);
+    ctx.restore();
+
+    // Row 3: CLUBS BOX
+    const e3 = rowE(0.30);
+    const clubBoxY = infoBox.y + infoBox.h * 0.42;
+    const clubBoxH = infoBox.h * 0.35;
+    const isRumor = (p.status || '').toUpperCase().includes('RUMOR');
+
+    ctx.save();
+    ctx.globalAlpha = e3;
+    ctx.translate(0, (1 - e3) * 20);
+
+    ctx.fillStyle = 'rgba(8, 12, 20, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(ix, clubBoxY, iw, clubBoxH, 16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (p.clubMode === 'twoLogos') {
+      const badgeSize = Math.min(clubBoxH * 0.56, iw * 0.24);
+      const centerY = clubBoxY + clubBoxH * 0.44;
+      const leftCX = ix + iw * 0.24;
+      const rightCX = ix + iw * 0.76;
+      const midCX = ix + iw * 0.50;
+
+      drawClubBadge(p.fromLogo, p.fromClub, leftCX, centerY, badgeSize, '#64748b');
+      drawTransferArrows(midCX, centerY, badgeSize * 0.65, timeSec, isRumor, p.arrowSpeed || 0.8);
+      drawClubBadge(p.toLogo, p.toClub, rightCX, centerY, badgeSize, isRumor ? '#facc15' : '#22c55e');
+    } else {
+      lastCropRect = { x: ix, y: clubBoxY, w: iw, h: clubBoxH };
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(ix, clubBoxY, iw, clubBoxH, 16);
+      ctx.clip();
+      drawCover(p.cropImg, ix, clubBoxY, iw, clubBoxH, p.cZoom, p.cPanX, p.cPanY);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Row 4: STATUS
+    const e4 = rowE(0.42);
+    const stY = infoBox.y + infoBox.h * 0.82;
+    const stH = infoBox.h * 0.12;
+    const stColor = isRumor ? '#facc15' : '#22c55e';
+
+    ctx.save();
+    ctx.globalAlpha = e4;
+    ctx.translate(0, (1 - e4) * 18);
+
+    ctx.fillStyle = isRumor ? 'rgba(250, 204, 21, 0.16)' : 'rgba(34, 197, 94, 0.18)';
+    ctx.beginPath();
+    ctx.roundRect(ix, stY, iw, stH, 12);
+    ctx.fill();
+    ctx.strokeStyle = stColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = stColor;
+    ctx.font = `900 ${Math.round(stH * 0.54)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((p.status || 'CONFIRMED').toUpperCase(), ix + iw / 2, stY + stH / 2);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  async function playSingleCurrent() {
+    if (isPlaying || !players[activeIdx]) return;
+    isPlaying = true;
+    refreshRoster();
+    statusText.textContent = `Previewing: ${players[activeIdx].name}`;
+    await animateOnePlayer(players[activeIdx]);
+    isPlaying = false;
+    refreshRoster();
+    statusText.textContent = 'Preview finished.';
+  }
+
+  function animateOnePlayer(p) {
+    const inMs = p.inDur * 1000;
+    const holdMs = p.holdDur * 1000;
+    const outMs = p.outDur * 1000;
+    const totalMs = inMs + holdMs + outMs;
+    const start = performance.now();
+
+    return new Promise(resolve => {
+      function step(now) {
+        const elapsed = now - start;
+        if (elapsed >= totalMs) { resolve(); return; }
+        const tSec = now / 1000;
+        if (elapsed < inMs) {
+          drawPlayerPresentation(p, 'in', elapsed / inMs, tSec);
+        } else if (elapsed < inMs + holdMs) {
+          drawPlayerPresentation(p, 'hold', (elapsed - inMs) / holdMs, tSec);
+        } else {
+          drawPlayerPresentation(p, 'out', (elapsed - inMs - holdMs) / outMs, tSec);
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function runFullShow(record) {
+    if (!players.length || isPlaying) return;
+    isPlaying = true;
+    refreshRoster();
+
+    let recorder = null;
+    const chunks = [];
+
+    if (record) {
+      statusText.textContent = 'Recording video... Keep this screen open.';
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 7000000 });
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'football-transfers-presentation.webm';
+        a.click();
+        statusText.textContent = 'Video exported: football-transfers-presentation.webm';
+      };
+      recorder.start();
+    } else {
+      statusText.textContent = `Playing full presentation (${players.length} players)...`;
+    }
+
+    if (audioEl) {
+      audioEl.currentTime = 0;
+      audioEl.play().catch(() => {});
+    }
+
+    for (let i = 0; i < players.length; i++) {
+      activeIdx = i;
+      statusText.textContent = `Presenting (${i + 1}/${players.length}): ${players[i].name}`;
+      await animateOnePlayer(players[i]);
+    }
+
+    if (audioEl) audioEl.pause();
+    if (recorder) recorder.stop();
+
+    isPlaying = false;
+    refreshRoster();
+    if (!record) statusText.textContent = 'Presentation finished.';
+  }
+
+  drawEmptyCanvas(0);
+</script>
+</body>
+</html>
